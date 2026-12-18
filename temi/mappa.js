@@ -1,12 +1,13 @@
-/* Mappa delle perdite idriche di Licata (condivisa da tutte le versioni a tema).
+/* Mappa delle perdite idriche nei comuni monitorati (condivisa da tutte le versioni a tema).
    - I numeri dell'anteprima in home si caricano subito.
    - La mappa Leaflet parte solo quando la sezione #mappa-perdite viene aperta
-     (la navigazione a "pagine" la tiene nascosta finché non serve). */
+     (la navigazione a "pagine" la tiene nascosta finché non serve).
+   - I comuni stanno in "comuni" dentro perdite/perdite.json. Una perdita appartiene
+     al comune il cui "prefisso" apre il suo codice (es. RAV-001 = Ravanusa). */
 (function () {
   'use strict';
 
   var EMAIL = 'info@lacquaaicittadini.it';
-  var LICATA = [37.1034, 13.9376];
   var STATI = { attiva: 'Da riparare', riparata: 'Riparata' };
   var POSIZIONE = { civico: 'Sul civico', via: 'Sulla via (indicativa)', zona: 'Zona (approssimata)' };
 
@@ -29,19 +30,24 @@
     box.textContent = msg;
     box.style.display = 'block';
   }
-  function scrivi(chiave, valore) {
-    Array.prototype.forEach.call(document.querySelectorAll('[data-mp="' + chiave + '"]'), function (n) {
+  function scrivi(radice, chiave, valore) {
+    if (!radice) return;
+    Array.prototype.forEach.call(radice.querySelectorAll('[data-mp="' + chiave + '"]'), function (n) {
       n.textContent = valore;
     });
   }
 
-  $('mp-segnala').href = mailto(
-    'Segnalazione perdita idrica - Licata',
-    'Via: \nNumero civico (importante): \nDescrizione (facoltativa): \n\nAllego foto o video della perdita.'
-  );
+  function aggiornaLinkSegnala() {
+    $('mp-segnala').href = mailto(
+      'Segnalazione perdita idrica' + (comune ? ' - ' + comune.nome : ''),
+      'Comune: ' + (comune ? comune.nome : '') + '\nVia: \nNumero civico (importante): \nDescrizione (facoltativa): \n\nAllego foto o video della perdita.'
+    );
+  }
 
   /* ---------- stato ---------- */
   var dati = [];
+  var comuni = [];
+  var comune = null;          // comune scelto (null = tutti)
   var marker = {};            // id -> marker Leaflet
   var righe = {};             // id -> <tr>
   var filtro = 'tutte';
@@ -58,13 +64,13 @@
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (json) {
         dati = json.perdite || [];
-        var conta = function (f) { return dati.filter(f).length; };
-        var nSenza = conta(function (p) { return p.lat == null; });
-        scrivi('totale', dati.length);
-        scrivi('attive', conta(function (p) { return p.stato === 'attiva'; }));
-        scrivi('riparate', conta(function (p) { return p.stato === 'riparata'; }));
-        scrivi('senza', nSenza);
-        $('mp-chip-senza').textContent = 'Solo da posizionare (' + nSenza + ')';
+        comuni = json.comuni || [];
+        dati.forEach(function (p) {
+          p.comune = comuni.filter(function (c) { return p.id.indexOf(c.prefisso + '-') === 0; })[0] || null;
+        });
+        contatori($('mappa-anteprima'), dati);
+        creaSceltaComuni();
+        aggiornaComune();
         if (json.aggiornato) {
           var d = new Date(json.aggiornato + 'T12:00:00');
           $('mp-data').textContent = isNaN(d) ? json.aggiornato : d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -76,10 +82,47 @@
     return caricati;
   }
 
+  function contatori(radice, lista) {
+    var conta = function (f) { return lista.filter(f).length; };
+    scrivi(radice, 'totale', lista.length);
+    scrivi(radice, 'attive', conta(function (p) { return p.stato === 'attiva'; }));
+    scrivi(radice, 'riparate', conta(function (p) { return p.stato === 'riparata'; }));
+    scrivi(radice, 'senza', conta(function (p) { return p.lat == null; }));
+  }
+
+  /* ---------- scelta del comune ---------- */
+  function perditeDi(c) {
+    return c ? dati.filter(function (p) { return p.comune === c; }) : dati;
+  }
+  function creaSceltaComuni() {
+    [null].concat(comuni).forEach(function (c) {
+      var b = el('button', 'mp-comune', c ? c.nome : 'Tutti i comuni');
+      b.type = 'button';
+      b.appendChild(el('small', null, String(perditeDi(c).length)));
+      b.addEventListener('click', function () { scegliComune(c); });
+      b._comune = c;
+      $('mp-comuni').appendChild(b);
+    });
+  }
+  function aggiornaComune() {
+    var lista = perditeDi(comune);
+    contatori(sezione, lista);
+    $('mp-chip-senza').textContent = 'Solo da posizionare (' + lista.filter(function (p) { return p.lat == null; }).length + ')';
+    Array.prototype.forEach.call($('mp-comuni').children, function (b) {
+      b.setAttribute('aria-pressed', b._comune === comune ? 'true' : 'false');
+    });
+    aggiornaLinkSegnala();
+  }
+  function scegliComune(c) {
+    comune = c;
+    aggiornaComune();
+    if (mappa) aggiorna();
+  }
+
   /* ---------- popup e marker ---------- */
   function popup(p) {
     var box = el('div');
-    box.appendChild(el('div', 'popup-cod', p.id));
+    box.appendChild(el('div', 'popup-cod', p.id + (p.comune ? ' · ' + p.comune.nome : '')));
     box.appendChild(el('div', 'popup-ind', p.indirizzo));
     box.appendChild(el('span', 'mp-badge ' + p.stato, STATI[p.stato] || p.stato));
     var testoPrec;
@@ -156,10 +199,11 @@
 
   /* ---------- filtri e rendering ---------- */
   function visibile(p) {
+    if (comune && p.comune !== comune) return false;
     if (filtro !== 'tutte' && p.stato !== filtro) return false;
     if (soloSenza && p.lat != null) return false;
     if (testoRicerca) {
-      var t = (p.id + ' ' + p.indirizzo).toLowerCase();
+      var t = (p.id + ' ' + p.indirizzo + ' ' + (p.comune ? p.comune.nome : '')).toLowerCase();
       if (t.indexOf(testoRicerca) === -1) return false;
     }
     return true;
@@ -170,7 +214,9 @@
     tr.tabIndex = 0;
     tr.setAttribute('aria-selected', 'false');
     tr.appendChild(el('td', 'cod', p.id));
-    tr.appendChild(el('td', 'via', p.indirizzo));
+    var tdVia = el('td', 'via', p.indirizzo);
+    if (p.comune) tdVia.appendChild(el('span', 'mp-riga-comune', p.comune.nome));
+    tr.appendChild(tdVia);
     var tdStato = el('td'); tdStato.appendChild(el('span', 'mp-badge ' + p.stato, STATI[p.stato] || p.stato)); tr.appendChild(tdStato);
     var tdPos = el('td');
     if (p.lat == null) tdPos.appendChild(el('span', 'mp-badge pos-no', 'Da definire'));
@@ -210,12 +256,37 @@
       senza.forEach(function (p) { corpo.appendChild(creaRiga(p)); });
     }
     if (!lista.length) {
-      var v = el('tr'); var tv = el('td', 'mp-vuoto', 'Nessuna perdita corrisponde ai filtri scelti.'); tv.colSpan = 4;
+      var v = el('tr'); var tv = el('td', 'mp-vuoto', comune && !perditeDi(comune).length
+        ? 'Nessuna perdita ancora registrata a ' + comune.nome + '. Ne hai vista una? Usa «Invia una segnalazione» qui sopra.'
+        : 'Nessuna perdita corrisponde ai filtri scelti.'); tv.colSpan = 4;
       v.appendChild(tv); corpo.appendChild(v);
     }
     $('mp-conteggio').textContent = lista.length + (lista.length === 1 ? ' perdita' : ' perdite');
     $('mp-tabella-scroll').scrollTop = 0;
-    if (posizionate.length) mappa.fitBounds(cluster.getBounds().pad(0.15), { maxZoom: 16 });
+    inquadra(posizionate);
+  }
+
+  function inquadra(posizionate) {
+    var filtrata = filtro !== 'tutte' || soloSenza || testoRicerca;
+    if (!comune && !filtrata && comuni.length) {          // vista d'insieme: tutti i comuni
+      mappa.fitBounds(L.latLngBounds(comuni.map(function (c) { return [c.lat, c.lng]; })), { padding: [60, 50] });
+    } else if (posizionate.length) {
+      mappa.fitBounds(cluster.getBounds().pad(0.15), { maxZoom: 16 });
+    } else if (comune) {
+      mappa.setView([comune.lat, comune.lng], comune.zoom);
+    }
+  }
+
+  /* Etichette dei comuni ancora senza perdite registrate: un clic apre quel comune */
+  function aggiungiEtichette() {
+    comuni.forEach(function (c) {
+      if (perditeDi(c).length) return;
+      var testo = el('div', 'mp-etichetta', c.nome);
+      L.marker([c.lat, c.lng], {
+        icon: L.divIcon({ className: '', html: testo, iconSize: [0, 0] }),
+        title: c.nome + ': nessuna perdita ancora registrata', alt: c.nome, keyboard: true
+      }).on('click', function () { scegliComune(c); }).addTo(mappa);
+    });
   }
 
   /* ---------- avvio della mappa (solo quando la sezione è visibile) ---------- */
@@ -226,7 +297,7 @@
     }
     var mobile = L.Browser.mobile;
     mappa = L.map('mp-mappa', {
-      center: LICATA, zoom: 14, minZoom: 11, maxZoom: 19,
+      center: [37.25, 13.75], zoom: 10, minZoom: 9, maxZoom: 19,
       scrollWheelZoom: false,          // non blocca lo scroll della pagina: si attiva dopo un clic sulla mappa
       dragging: !mobile                // su telefono: due dita per spostare, una per scorrere la pagina
     });
@@ -262,9 +333,67 @@
 
     caricaDati().then(function () {
       dati.forEach(function (p) { if (p.lat != null && p.lng != null) marker[p.id] = creaMarker(p); });
+      aggiungiEtichette();
       aggiorna();
     }).catch(function () { /* l'errore è già mostrato da caricaDati */ });
   }
+
+  /* ---------- modulo per le associazioni ---------- */
+  $('mp-vai-associazioni').addEventListener('click', function () {
+    var box = $('mp-associazioni');
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    box.focus({ preventScroll: true });
+  });
+
+  // ELENCO_COMUNI e URL_BACKEND sono definiti nello script principale della pagina.
+  // Qui si aggiungono i comuni della provincia che non compaiono in quell'elenco.
+  var ALTRI_COMUNI = ['Alessandria della Rocca', 'Bivona', 'Burgio', 'Camastra', 'Cammarata', 'Cianciana',
+    'Menfi', 'Palma di Montechiaro', 'Santa Margherita di Belice', 'Santo Stefano Quisquina'];
+  ELENCO_COMUNI.concat(ALTRI_COMUNI)
+    .sort(function (a, b) { return a.localeCompare(b, 'it'); })
+    .forEach(function (n) { $('ass-comune').appendChild(new Option(n, n)); });
+
+  $('form-associazione').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target.elements, btn = $('btn-invia-associazione'), esito = $('esito-associazione');
+    // Stesso canale delle segnalazioni (il backend non va modificato): si riconosce dal "tipo".
+    var richiesta = {
+      azione: 'nuova_segnalazione',
+      nome: f.referente.value.trim(),
+      comune: f.comune.value,
+      tipo: 'Associazione che vuole unirsi',
+      zona: f.associazione.value.trim(),
+      descrizione: 'Associazione: ' + f.associazione.value.trim() +
+        '\nReferente: ' + f.referente.value.trim() +
+        '\nTelefono: ' + (f.telefono.value.trim() || 'non indicato') +
+        '\nMessaggio: ' + (f.messaggio.value.trim() || 'nessuno'),
+      contatto: f.email.value.trim(),
+      dataInvio: new Date().toISOString()
+    };
+    btn.disabled = true;
+    btn.textContent = 'Invio in corso…';
+    esito.className = '';
+    fetch(URL_BACKEND, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(richiesta)
+    })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (r) {
+        if (!r || r.ok === false || r.errore) throw new Error('rifiutato');
+        esito.className = 'ok';
+        esito.textContent = 'Richiesta inviata. Grazie: vi ricontatteremo al più presto.';
+        $('form-associazione').reset();
+      })
+      .catch(function () {
+        esito.className = 'errore';
+        esito.textContent = 'Non è stato possibile inviare la richiesta. Riprovate più tardi o scrivete a ' + EMAIL + '.';
+      })
+      .then(function () {
+        btn.disabled = false;
+        btn.textContent = 'Mettiamoci in contatto';
+      });
+  });
 
   function sezioneAperta() { return !sezione.classList.contains('pagina-nascosta'); }
 
@@ -278,6 +407,7 @@
      la osserviamo per sapere quando la sezione diventa visibile. */
   new MutationObserver(controlla).observe(sezione, { attributes: true, attributeFilter: ['class'] });
 
+  aggiornaLinkSegnala();
   caricaDati().catch(function () {});
   controlla();
 })();

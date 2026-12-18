@@ -161,7 +161,7 @@ def incorpora_mappa(out):
         out,
         '<a href="#turni" class="btn btn-primario">Controlla il turno del tuo comune</a>\n',
         '<a href="#turni" class="btn btn-primario">Controlla il turno del tuo comune</a>\n'
-        '        <a href="#mappa-perdite" class="btn btn-secondario">Mappa delle perdite a Licata</a>\n',
+        '        <a href="#mappa-perdite" class="btn btn-secondario">Mappa delle perdite idriche</a>\n',
     )
     # voce di menu
     out = sostituisci(

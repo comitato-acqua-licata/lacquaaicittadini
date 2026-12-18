@@ -85,6 +85,37 @@ section#mappa-anteprima{padding-top:40px;padding-bottom:40px;}
 .mp-badge.pos-ok{background:var(--avorio-scuro);color:var(--testo-tenue);}
 .mp-badge.pos-no{background:var(--ambra-bg);color:var(--ambra-testo);border:1px solid var(--ambra);}
 
+/* ===== Scelta del comune ===== */
+.mp-comuni{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
+.mp-comune{background:var(--bianco,#fff);border:1.5px solid var(--confine);border-radius:var(--radius);padding:10px 16px;font:inherit;font-weight:700;font-size:.95rem;color:var(--testo);cursor:pointer;}
+.mp-comune small{margin-left:6px;font-weight:600;font-size:.8rem;color:var(--testo-tenue);}
+.mp-comune:hover{border-color:var(--petrolio);}
+.mp-comune[aria-pressed="true"]{background:var(--petrolio);border-color:var(--petrolio);color:#fff;}
+.mp-comune[aria-pressed="true"] small{color:inherit;}
+/* Etichetta sulla mappa per i comuni ancora senza segnalazioni */
+#mp-mappa .mp-etichetta{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:#fff;color:#2A3A4F;border:2px dashed #C98A1B;border-radius:999px;padding:4px 12px;font:700 13px/1.3 var(--sans);box-shadow:0 1px 6px rgba(0,0,0,.3);}
+.mp-legenda i.mp-legenda-comune{background:#fff;border:2px dashed var(--ambra);box-shadow:none;}
+.mp-tabella .mp-riga-comune{display:block;font-weight:400;font-size:.8rem;color:var(--testo-tenue);}
+.mp-richiamo{margin:0 0 24px;font-size:.95rem;}
+.mp-link{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--petrolio);text-decoration:underline;cursor:pointer;}
+
+/* ===== Invito alle associazioni ===== */
+.mp-associazioni{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;align-items:start;margin-top:56px;padding-top:40px;border-top:1px solid var(--confine);scroll-margin-top:16px;outline:none;}
+.mp-associazioni .eyebrow{display:block;font-size:.76rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--petrolio);}
+.mp-associazioni h3{font-family:var(--serif);font-size:1.7rem;line-height:1.2;margin:4px 0 12px;color:var(--blu-marina);}
+.mp-associazioni-testo ul{padding-left:20px;}
+.mp-associazioni-testo li{margin:4px 0;}
+.mp-associazioni form.segnalazione{max-width:none;background:var(--bianco,#fff);}
+.mp-associazioni .campo input,.mp-associazioni .campo select,.mp-associazioni .campo textarea{color:var(--testo);}
+.mp-associazioni .campo input:focus,.mp-associazioni .campo select:focus,.mp-associazioni .campo textarea:focus{background:var(--bianco,#fff);}
+.mp-associazioni .campo .etichetta-checkbox{display:flex;gap:10px;align-items:flex-start;font-weight:400;color:var(--testo);}
+.mp-associazioni .campo .etichetta-checkbox input{width:18px;height:18px;flex:none;margin:2px 0 0;}
+.tema-onda .mp-associazioni{scroll-margin-top:170px;}  /* intestazione fissa */
+#esito-associazione{display:none;margin-top:16px;padding:13px 16px;border-radius:var(--radius);font-size:.9rem;}
+#esito-associazione.ok{display:block;background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok);}
+#esito-associazione.errore{display:block;background:var(--critico-bg);color:var(--critico);border:1px solid var(--critico);}
+@media (max-width:900px){.mp-associazioni{grid-template-columns:minmax(0,1fr);gap:20px;margin-top:40px;padding-top:28px;}}
+
 /* ===== Tabella ===== */
 .mp-tabella-testata{margin:36px 0 12px;}
 .mp-tabella-testata h3{font-family:var(--serif);font-size:1.35rem;margin:0 0 4px;color:var(--blu-marina);}

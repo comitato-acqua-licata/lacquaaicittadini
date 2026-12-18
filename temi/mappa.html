@@ -3,9 +3,9 @@
   <div class="wrap">
     <div class="mp-teaser">
       <div class="mp-teaser-testo">
-        <span class="eyebrow">Novità · Licata (AG)</span>
+        <span class="eyebrow">Novità · Provincia di Agrigento</span>
         <h3>La mappa delle perdite idriche</h3>
-        <p>Tutte le perdite d'acqua rilevate dal comitato, una per una, su una mappa interattiva. Hai visto una perdita che non è segnata? Puoi segnalarla in pochi secondi.</p>
+        <p>Le perdite d'acqua rilevate dal comitato, una per una, su una mappa interattiva. Si parte da Licata e la mappa si apre ad <strong>Agrigento, Canicattì, Raffadali e Ravanusa</strong>: segnala le perdite del tuo comune.</p>
         <div class="mp-teaser-numeri" aria-live="polite">
           <div><strong data-mp="totale">—</strong><span>registrate</span></div>
           <div class="rosso"><strong data-mp="attive">—</strong><span>da riparare</span></div>
@@ -22,19 +22,19 @@
   <div class="wrap">
     <div class="titolo-sezione">
       <div>
-        <span class="eyebrow">Licata (AG) — Registro del comitato</span>
+        <span class="eyebrow">Provincia di Agrigento — Registro del comitato</span>
         <h2>Mappa delle perdite idriche</h2>
       </div>
       <span class="aggiornato">Aggiornato: <span id="mp-data">—</span></span>
     </div>
-    <p class="sotto-titolo">Le perdite d'acqua rilevate dal comitato nella città di Licata. Clicca su un punto della mappa o su una riga della tabella: i due restano sincronizzati.</p>
+    <p class="sotto-titolo">Le perdite d'acqua rilevate dal comitato ad Agrigento, Canicattì, Licata, Raffadali e Ravanusa. Scegli un comune, poi clicca su un punto della mappa o su una riga della tabella: i due restano sincronizzati.</p>
 
     <div class="mp-invito">
       <div>
         <h3>Hai visto una perdita che non è in mappa?</h3>
-        <p>Scrivi a <a href="mailto:info@lacquaaicittadini.it?subject=Segnalazione%20perdita%20idrica%20-%20Licata">info@lacquaaicittadini.it</a> indicando:</p>
+        <p>Scrivi a <a href="mailto:info@lacquaaicittadini.it?subject=Segnalazione%20perdita%20idrica">info@lacquaaicittadini.it</a> indicando:</p>
         <ul>
-          <li>la <strong>via</strong>;</li>
+          <li>il <strong>comune</strong> e la <strong>via</strong>;</li>
           <li>il <strong>numero civico</strong> — è l'informazione più importante per localizzare la perdita;</li>
           <li>una <strong>foto o un video</strong> della perdita.</li>
         </ul>
@@ -42,7 +42,11 @@
       <a class="btn btn-primario" id="mp-segnala" href="#">Invia una segnalazione</a>
     </div>
 
+    <p class="mp-richiamo">Siete un'associazione o un comitato di un altro comune? <button type="button" class="mp-link" id="mp-vai-associazioni">Unitevi a noi ↓</button></p>
+
     <div id="mp-errore" role="alert"></div>
+
+    <div class="mp-comuni" id="mp-comuni" role="group" aria-label="Scegli il comune"><!-- generato da perdite/perdite.json --></div>
 
     <div class="mp-contatori" aria-live="polite">
       <div class="mp-contatore"><strong data-mp="totale">—</strong><span>perdite registrate</span></div>
@@ -58,18 +62,19 @@
         <button type="button" class="mp-chip" data-filtro="riparata" aria-pressed="false">Riparate</button>
       </div>
       <button type="button" class="mp-chip mp-chip-ambra" id="mp-chip-senza" aria-pressed="false">Solo da posizionare</button>
-      <input type="search" class="mp-ricerca" id="mp-ricerca" placeholder="Cerca una via o un codice…" aria-label="Cerca una via o un codice" autocomplete="off">
+      <input type="search" class="mp-ricerca" id="mp-ricerca" placeholder="Cerca una via, un comune o un codice…" aria-label="Cerca una via, un comune o un codice" autocomplete="off">
     </div>
   </div>
 
   <!-- La mappa esce dai margini del sito e occupa tutta la larghezza -->
-  <div id="mp-mappa" role="application" aria-label="Mappa interattiva delle perdite idriche di Licata"></div>
+  <div id="mp-mappa" role="application" aria-label="Mappa interattiva delle perdite idriche nei comuni monitorati"></div>
 
   <div class="wrap">
     <div class="mp-legenda" aria-hidden="true">
       <span><i style="background:var(--critico)"></i>Da riparare</span>
       <span><i style="background:var(--ok)"></i>Riparata</span>
       <span><i style="background:var(--petrolio-chiaro)"></i>Più perdite vicine (clicca per ingrandire)</span>
+      <span><i class="mp-legenda-comune"></i>Comune in attesa delle prime segnalazioni</span>
     </div>
     <p class="mp-suggerimento-mobile" id="mp-suggerimento-mobile">Sul telefono usa due dita per spostare e ingrandire la mappa.</p>
     <p class="mp-nota">I punti indicano la posizione <strong>indicativa</strong> della via o della zona, non il civico esatto. Il numero civico esatto è quello scritto nella tabella e nella scheda di ogni perdita.</p>
@@ -83,6 +88,57 @@
         <thead><tr><th scope="col">Codice</th><th scope="col">Via / località</th><th scope="col">Stato</th><th scope="col">Posizione sulla mappa</th></tr></thead>
         <tbody id="mp-corpo"></tbody>
       </table>
+    </div>
+
+    <div class="mp-associazioni" id="mp-associazioni" tabindex="-1">
+      <div class="mp-associazioni-testo">
+        <span class="eyebrow">Associazioni e comitati</span>
+        <h3>Il vostro comune non è sulla mappa? Unitevi a noi.</h3>
+        <p>Invitiamo le associazioni, i comitati e i gruppi di cittadini degli altri comuni della provincia di Agrigento e dei comuni gestiti da AICA a unirsi a «L'acqua ai cittadini».</p>
+        <ul>
+          <li>mappiamo insieme le perdite del vostro comune;</li>
+          <li>mettiamo in comune segnalazioni e documenti;</li>
+          <li>portiamo una voce sola ai tavoli con AICA e le istituzioni.</li>
+        </ul>
+        <p>Lasciateci un contatto: vi ricontattiamo per conoscerci. L'invio non comporta alcun impegno.</p>
+        <p>Preferite scrivere? <a href="mailto:info@lacquaaicittadini.it?subject=Associazione%20interessata%20a%20unirsi">info@lacquaaicittadini.it</a></p>
+      </div>
+      <form class="segnalazione" id="form-associazione">
+        <div class="campo">
+          <label for="ass-nome">Nome dell'associazione o del comitato *</label>
+          <input type="text" id="ass-nome" name="associazione" required maxlength="150" autocomplete="organization">
+        </div>
+        <div class="campo">
+          <label for="ass-comune">Comune *</label>
+          <select id="ass-comune" name="comune" required><option value="">Seleziona…</option></select>
+        </div>
+        <div class="campo">
+          <label for="ass-referente">Nome e cognome del referente *</label>
+          <input type="text" id="ass-referente" name="referente" required maxlength="100" autocomplete="name">
+        </div>
+        <div class="campo-doppio">
+          <div class="campo">
+            <label for="ass-email">Email *</label>
+            <input type="email" id="ass-email" name="email" required autocomplete="email">
+          </div>
+          <div class="campo">
+            <label for="ass-telefono">Telefono</label>
+            <input type="tel" id="ass-telefono" name="telefono" maxlength="30" autocomplete="tel">
+          </div>
+        </div>
+        <div class="campo">
+          <label for="ass-messaggio">Messaggio</label>
+          <textarea id="ass-messaggio" name="messaggio" maxlength="2000" placeholder="Chi siete, di cosa vi occupate, com'è la situazione dell'acqua nel vostro comune."></textarea>
+        </div>
+        <div class="campo campo-checkbox">
+          <label class="etichetta-checkbox">
+            <input type="checkbox" name="privacy" required>
+            <span>Acconsento al trattamento dei dati inseriti, usati dal comitato solo per ricontattarci. Non vengono pubblicati e posso chiederne la cancellazione a info@lacquaaicittadini.it. *</span>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primario" id="btn-invia-associazione">Mettiamoci in contatto</button>
+        <div id="esito-associazione" role="status"></div>
+      </form>
     </div>
 
     <noscript><p class="mp-nota"><strong>Per vedere la mappa serve JavaScript.</strong> In alternativa scrivi a <a href="mailto:info@lacquaaicittadini.it">info@lacquaaicittadini.it</a> per ricevere l'elenco delle perdite.</p></noscript>

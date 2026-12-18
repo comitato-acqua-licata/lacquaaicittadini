@@ -1,5 +1,12 @@
 {
  "aggiornato": "2026-11-19",
+ "comuni": [
+  {"nome": "Agrigento", "prefisso": "AGR", "lat": 37.3123, "lng": 13.57465, "zoom": 13},
+  {"nome": "Canicattì", "prefisso": "CAN", "lat": 37.35894, "lng": 13.85036, "zoom": 14},
+  {"nome": "Licata", "prefisso": "LIC", "lat": 37.1034, "lng": 13.9376, "zoom": 14},
+  {"nome": "Raffadali", "prefisso": "RAF", "lat": 37.40405, "lng": 13.53208, "zoom": 14},
+  {"nome": "Ravanusa", "prefisso": "RAV", "lat": 37.26821, "lng": 13.97311, "zoom": 14}
+ ],
  "perdite": [
   {
    "id": "LIC-001",
